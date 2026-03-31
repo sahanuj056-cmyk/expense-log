@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>expense · expense log</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e6e6e6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-weight: 400;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        .app-container {
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid #242424;
+        }
+
+        .title-group h1 {
+            font-size: 1.85rem;
+            font-weight: 500;
+            letter-spacing: -0.02em;
+            background: linear-gradient(120deg, #f0f0f0 0%, #b0b0b0 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.2rem;
+        }
+
+        .title-group .sub {
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #6a6a6a;
+        }
+
+        .total-panel {
+            background: #0f0f0f;
+            border: 1px solid #2a2a2a;
+            border-radius: 28px;
+            padding: 0.7rem 1.5rem;
+        }
+
+        .total-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: #7e7e7e;
+        }
+
+        .total-amount {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8rem;
+            font-weight: 500;
+            color: #f0f0f0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: #0c0c0c;
+            border: 1px solid #252525;
+            border-radius: 20px;
+            padding: 0.85rem 1.2rem;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .stat-meta {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            color: #777;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: #ddd;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 680px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+        }
+
+        .card {
+            background: #0b0b0b;
+            border: 1px solid #262626;
+            border-radius: 28px;
+            padding: 1.6rem;
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-bottom: 1.6rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #888;
+        }
+
+        .card-head span {
+            display: inline-block;
+            width: 5px;
+            height: 5px;
+            background: #7a7a7a;
+            border-radius: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 1.4rem;
+        }
+
+        label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #8a8a8a;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        input {
+            width: 100%;
+            background: #111;
+            border: 1px solid #2c2c2c;
+            border-radius: 18px;
+            padding: 0.8rem 1rem;
+            font-family: 'Inter', monospace;
+            font-size: 0.85rem;
+            color: #ececec;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #5f5f5f;
+            background: #171717;
+        }
+
+        .category-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin: 0.6rem 0 0.2rem;
+        }
+
+        .cat-chip {
+            background: #111;
+            border: 1px solid #2c2c2c;
+            border-radius: 40px;
+            padding: 0.45rem 1rem;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #bdbdbd;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .cat-chip.active {
+            background: #1f1f1f;
+            border-color: #5e5e5e;
+            color: #f0f0f0;
+        }
+
+        .btn-add {
+            width: 100%;
+            background: #161616;
+            border: 1px solid #323232;
+            border-radius: 40px;
+            padding: 0.85rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            font-size: 0.75rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #e2e2e2;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        .btn-add:hover {
+            background: #242424;
+            border-color: #565656;
+        }
+
+        .list-scroll {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .expense-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid #1f1f1f;
+        }
+
+        .expense-row:hover {
+            background: #0f0f0f;
+        }
+
+        .expense-icon {
+            width: 38px;
+            height: 38px;
+            background: #111;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            border: 0.5px solid #2b2b2b;
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-name {
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #eaeaea;
+        }
+
+        .expense-detail {
+            font-size: 0.6rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #6c6c6c;
+            margin-top: 0.2rem;
+        }
+
+        .expense-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #cecece;
+            background: #121212;
+            padding: 0.2rem 0.6rem;
+            border-radius: 30px;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #5a5a5a;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 30px;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #ff8a8a;
+            background: #1e1e1e;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 2.2rem 1rem;
+            color: #5f5f5f;
+        }
+
+        .empty-message .muted-icon {
+            font-size: 2rem;
+            margin-bottom: 0.7rem;
+            opacity: 0.5;
+        }
+
+        .flash-msg {
+            background: #121212;
+            border-left: 2px solid #6b8c6b;
+            border-radius: 14px;
+            padding: 0.7rem 1.2rem;
+            font-size: 0.7rem;
+            color: #cbcbcb;
+            margin-bottom: 1rem;
+            font-family: monospace;
+        }
+
+        .clear-btn {
+            background: transparent;
+            border: 1px solid #2c2c2c;
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            font-size: 0.65rem;
+            color: #8a8a8a;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+
+        .clear-btn:hover {
+            border-color: #5a5a5a;
+            color: #ccc;
+            background: #1a1a1a;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <div class="header">
+        <div class="title-group">
+            <h1>EXPENSE LOG</h1>
+            <div class="sub">expense journal · </div>
+        </div>
+        <div class="total-panel">
+            <div class="total-label">total spent</div>
+            <div class="total-amount" id="totalAmount">$0.00</div>
+        </div>
+    </div>
+
+    <div id="flashMessages"></div>
+
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-meta">entries</div>
+            <div class="stat-value" id="statCount">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-meta">highest</div>
+            <div class="stat-value" id="statHighest">$0.00</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-meta">average</div>
+            <div class="stat-value" id="statAverage">$0.00</div>
+        </div>
+    </div>
+
+    <div class="grid-layout">
+        <div class="card">
+            <div class="card-head">
+                <span></span> new record
+            </div>
+            <form id="expenseForm">
+                <div class="input-group">
+                    <label>description</label>
+                    <input type="text" id="expenseTitle" placeholder="e.g., coffee, notebook" required autofocus>
+                </div>
+
+                <div class="input-group">
+                    <label>amount ($)</label>
+                    <input type="number" id="expenseAmount" step="0.01" placeholder="0.00" min="0.01" required>
+                </div>
+
+                <div class="input-group">
+                    <label>category</label>
+                    <div class="category-wrapper" id="categoryWrapper">
+                        <label class="cat-chip active" data-cat="food">🍜 food</label>
+                        <label class="cat-chip" data-cat="transport">🚲 transit</label>
+                        <label class="cat-chip" data-cat="shopping">🧺 goods</label>
+                        <label class="cat-chip" data-cat="health">🌱 health</label>
+                        <label class="cat-chip" data-cat="bills">⚡ bills</label>
+                        <label class="cat-chip" data-cat="other">⋯ other</label>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>date</label>
+                    <input type="date" id="expenseDate">
+                </div>
+
+                <button type="submit" class="btn-add">+ add expense</button>
+            </form>
+            
+            <div style="text-align: center;">
+                <button id="clearAllBtn" class="clear-btn">clear all</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-head">
+                <span></span> recent transactions
+            </div>
+            <div class="list-scroll">
+                <div id="expenseList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Expense data storage
+    let expenses = [];
+
+    // Category mappings
+    const categoryIcons = {
+        'food': '🍜',
+        'transport': '🚲',
+        'shopping': '🧺',
+        'health': '🌱',
+        'bills': '⚡',
+        'other': '⋯'
+    };
+
+    const categoryNames = {
+        'food': 'Food',
+        'transport': 'Transit',
+        'shopping': 'Goods',
+        'health': 'Health',
+        'bills': 'Bills',
+        'other': 'Other'
+    };
+
+    // Load from localStorage
+    function loadFromStorage() {
+        const saved = localStorage.getItem('silence_expenses');
+        if (saved) {
+            try {
+                expenses = JSON.parse(saved);
+            } catch(e) {
+                expenses = [];
+            }
+        }
+        renderAll();
+    }
+
+    // Save to localStorage
+    function saveToStorage() {
+        localStorage.setItem('silence_expenses', JSON.stringify(expenses));
+    }
+
+    // Format currency
+    function formatMoney(amount) {
+        return '$' + amount.toFixed(2);
+    }
+
+    // Show flash message
+    function showFlash(message, isError = false) {
+        const flashContainer = document.getElementById('flashMessages');
+        const flashDiv = document.createElement('div');
+        flashDiv.className = 'flash-msg';
+        if (isError) {
+            flashDiv.style.borderLeftColor = '#a55';
+        }
+        flashDiv.innerHTML = '⟡ ' + message;
+        flashContainer.appendChild(flashDiv);
+        setTimeout(() => {
+            flashDiv.style.opacity = '0';
+            flashDiv.style.transition = 'opacity 0.3s';
+            setTimeout(() => {
+                if (flashDiv.parentNode) flashDiv.remove();
+            }, 300);
+        }, 2500);
+    }
+
+    // Update statistics
+    function updateStats() {
+        const count = expenses.length;
+        let total = 0;
+        let highest = 0;
+        
+        expenses.forEach(exp => {
+            total += exp.amount;
+            if (exp.amount > highest) highest = exp.amount;
+        });
+        
+        const average = count > 0 ? total / count : 0;
+        
+        document.getElementById('totalAmount').innerText = formatMoney(total);
+        document.getElementById('statCount').innerText = count;
+        document.getElementById('statHighest').innerText = formatMoney(highest);
+        document.getElementById('statAverage').innerText = formatMoney(average);
+    }
+
+    // Render expense list
+    function renderExpenseList() {
+        const container = document.getElementById('expenseList');
+        
+        if (expenses.length === 0) {
+            container.innerHTML = `
+                <div class="empty-message">
+                    <div class="muted-icon">◌ ◌ ◌</div>
+                    <p>no entries · list is silent</p>
+                    <p style="font-size: 0.6rem; margin-top: 5px;">add your first expense on the left</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Show newest first (reverse order)
+        const reversed = [...expenses].reverse();
+        container.innerHTML = reversed.map((exp, idx) => {
+            const originalIdx = expenses.length - 1 - idx;
+            const icon = categoryIcons[exp.category] || '⋯';
+            const categoryName = categoryNames[exp.category] || exp.category;
+            
+            return `
+                <div class="expense-row">
+                    <div class="expense-icon">${icon}</div>
+                    <div class="expense-info">
+                        <div class="expense-name">${escapeHtml(exp.title)}</div>
+                        <div class="expense-detail">
+                            ${categoryName}
+                            ${exp.date ? ' · ' + exp.date : ''}
+                        </div>
+                    </div>
+                    <div class="expense-price">${formatMoney(exp.amount)}</div>
+                    <button class="delete-btn" data-idx="${originalIdx}">✕</button>
+                </div>
+            `;
+        }).join('');
+        
+        // Attach delete events
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = parseInt(btn.getAttribute('data-idx'));
+                if (confirm('Remove this expense?')) {
+                    deleteExpense(idx);
+                }
+            });
+        });
+    }
+    
+    // Escape HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Delete expense
+    function deleteExpense(index) {
+        if (index >= 0 && index < expenses.length) {
+            const removed = expenses.splice(index, 1)[0];
+            saveToStorage();
+            renderAll();
+            showFlash('"' + removed.title + '" removed');
+        }
+    }
+    
+    // Add expense
+    function addExpense(title, amount, category, date) {
+        if (!title || title.trim() === '') {
+            showFlash('Please enter a description', true);
+            return false;
+        }
+        
+        const amountNum = parseFloat(amount);
+        if (isNaN(amountNum) || amountNum <= 0) {
+            showFlash('Please enter a valid amount', true);
+            return false;
+        }
+        
+        const newExpense = {
+            id: Date.now(),
+            title: title.trim(),
+            amount: amountNum,
+            category: category || 'other',
+            date: date || ''
+        };
+        
+        expenses.push(newExpense);
+        saveToStorage();
+        renderAll();
+        showFlash('"' + title.trim() + '" added successfully');
+        return true;
+    }
+    
+    // Clear all expenses
+    function clearAllExpenses() {
+        if (expenses.length === 0) return;
+        if (confirm('Remove all expenses? This cannot be undone.')) {
+            const count = expenses.length;
+            expenses = [];
+            saveToStorage();
+            renderAll();
+            showFlash('Cleared all ' + count + ' expenses');
+        }
+    }
+    
+    // Render everything
+    function renderAll() {
+        updateStats();
+        renderExpenseList();
+    }
+    
+    // Initialize category chips
+    function initCategoryChips() {
+        const chips = document.querySelectorAll('.cat-chip');
+        let selectedCategory = 'food';
+        
+        chips.forEach(chip => {
+            chip.addEventListener('click', function() {
+                chips.forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+                selectedCategory = this.getAttribute('data-cat');
+            });
+        });
+        
+        return () => selectedCategory;
+    }
+    
+    // Set default date
+    function setDefaultDate() {
+        const dateField = document.getElementById('expenseDate');
+        if (dateField) {
+            const today = new Date().toISOString().split('T')[0];
+            dateField.value = today;
+        }
+    }
+    
+    // Initialize form
+    function initForm() {
+        const getSelectedCategory = initCategoryChips();
+        const form = document.getElementById('expenseForm');
+        
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('expenseTitle').value;
+            const amount = document.getElementById('expenseAmount').value;
+            const category = getSelectedCategory();
+            const date = document.getElementById('expenseDate').value;
+            
+            if (addExpense(title, amount, category, date)) {
+                document.getElementById('expenseTitle').value = '';
+                document.getElementById('expenseAmount').value = '';
+                document.getElementById('expenseTitle').focus();
+                setDefaultDate();
+                
+                // Reset category to food
+                document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+                document.querySelector('.cat-chip[data-cat="food"]').classList.add('active');
+            }
+        });
+    }
+    
+    // Add sample data if empty
+    function addSampleDataIfEmpty() {
+        if (expenses.length === 0) {
+            const today = new Date().toISOString().split('T')[0];
+            expenses.push(
+                { id: Date.now(), title: 'Morning Coffee', amount: 4.50, category: 'food', date: today },
+                { id: Date.now() + 1, title: 'Weekly Transit', amount: 12.00, category: 'transport', date: today },
+                { id: Date.now() + 2, title: 'Notebook', amount: 8.90, category: 'shopping', date: today }
+            );
+            saveToStorage();
+            renderAll();
+        }
+    }
+    
+    // Initialize
+    function init() {
+        loadFromStorage();
+        if (expenses.length === 0) {
+            addSampleDataIfEmpty();
+        }
+        setDefaultDate();
+        initForm();
+        document.getElementById('clearAllBtn').addEventListener('click', clearAllExpenses);
+    }
+    
+    init();
+</script>
+</body>
+</html>
